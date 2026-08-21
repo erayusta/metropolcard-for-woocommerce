@@ -1,0 +1,27 @@
+/* MetropolCard checkout alanları */
+#mcwc-fields .mcwc-hidden {
+	display: none;
+}
+#mcwc-fields input[type="text"],
+#mcwc-fields select {
+	width: 100%;
+	max-width: 320px;
+}
+#mcwc-otp-status {
+	display: inline-block;
+	margin-left: 8px;
+	font-size: 0.875em;
+}
+#mcwc-otp-status.mcwc-error {
+	color: #b32d2e;
+}
+.mcwc-testmode-badge {
+	display: inline-block;
+	background: #fcf9e8;
+	border: 1px solid #dba617;
+	color: #674600;
+	padding: 2px 8px;
+	border-radius: 3px;
+	font-size: 0.75em;
+	font-weight: 600;
+}
