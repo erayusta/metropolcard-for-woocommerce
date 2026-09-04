@@ -58,6 +58,12 @@ class MCWC_Gateway extends WC_Payment_Gateway {
 				'label'   => 'MetropolCard ödemesini aktifleştir',
 				'default' => 'no',
 			),
+			'test_users'    => array(
+				'title'       => 'Test modu kullanıcıları',
+				'type'        => 'text',
+				'default'     => '',
+				'description' => 'Boş değilse MetropolCard yalnızca burada listelenen, giriş yapmış kullanıcılara gösterilir; diğer müşteriler ödeme yöntemini hiç görmez. Canlıda kısıtlı test için kullanın. E-posta veya kullanıcı adlarını virgülle ayırın; herkese açmak için boş bırakın.',
+			),
 			'title'         => array(
 				'title'   => 'Başlık',
 				'type'    => 'text',
@@ -112,7 +118,59 @@ class MCWC_Gateway extends WC_Payment_Gateway {
 		return true;
 	}
 
+	/**
+	 * "Test modu kullanıcıları" listesi bu kimliğe izin veriyor mu?
+	 *
+	 * Saf eşleştirme kuralı: liste boşsa kısıt yoktur; doluysa kullanıcının
+	 * e-postası ya da kullanıcı adı listede geçmelidir. Karşılaştırma
+	 * büyük-küçük harf duyarsızdır.
+	 *
+	 * @param string $raw   Ayardaki ham liste (virgülle ayrılmış).
+	 * @param string $email Kullanıcının e-posta adresi.
+	 * @param string $login Kullanıcının kullanıcı adı.
+	 * @return bool
+	 */
+	public static function user_matches_test_list( $raw, $email, $login ) {
+		$raw = trim( (string) $raw );
+
+		if ( '' === $raw ) {
+			return true;
+		}
+
+		$allowed = array_filter( array_map( 'trim', explode( ',', mb_strtolower( $raw ) ) ) );
+
+		return in_array( mb_strtolower( (string) $email ), $allowed, true )
+			|| in_array( mb_strtolower( (string) $login ), $allowed, true );
+	}
+
+	/**
+	 * Test modu kullanıcı kısıtını uygular.
+	 *
+	 * "Test modu kullanıcıları" ayarı boşsa herkes geçer; doluysa yalnızca
+	 * listede e-postası veya kullanıcı adı bulunan giriş yapmış kullanıcılar
+	 * ödeme yöntemini görebilir.
+	 */
+	public function is_test_user_allowed() {
+		$raw = trim( (string) $this->get_option( 'test_users', '' ) );
+
+		if ( '' === $raw ) {
+			return true;
+		}
+
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+
+		$user = wp_get_current_user();
+
+		return self::user_matches_test_list( $raw, $user->user_email, $user->user_login );
+	}
+
 	public function is_available() {
+		if ( ! is_admin() && ! $this->is_test_user_allowed() ) {
+			return false;
+		}
+
 		return parent::is_available() && $this->is_configured();
 	}
 

@@ -3,7 +3,7 @@
  * Plugin Name:       MetropolCard for WooCommerce
  * Plugin URI:        https://github.com/erayusta/metropolcard-for-woocommerce
  * Description:       MetropolCard vPos-OTP ödeme yöntemi: müşteri kart numarasını girer, telefonuna gelen tek kullanımlık şifreyle (OTP) ödemeyi tamamlar. İptal/iade WooCommerce admin'inden yapılır.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            Eray Usta
  * Author URI:        https://github.com/erayusta
  * License:           GPL v2 or later
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MCWC_VERSION', '1.0.0' );
+define( 'MCWC_VERSION', '1.1.0' );
 define( 'MCWC_FILE', __FILE__ );
 define( 'MCWC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MCWC_URL', plugin_dir_url( __FILE__ ) );
