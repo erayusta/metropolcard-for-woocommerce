@@ -47,6 +47,7 @@ class MCWC_Api_Client {
 			20224 => 'Bu şifre daha önce kullanılmış. Lütfen yeniden kod isteyin.',
 			20225 => 'MetropolCard kullanıcısı bulunamadı. Kart numaranızı kontrol edin.',
 			20227 => 'Kartınız aktif değil. Lütfen MetropolCard ile iletişime geçin.',
+			8061  => 'Kart bakiyeniz bu ödeme için yeterli değil.', // Dokümanda yok; test ortamında ölçüldü ("Yetersiz Bakiye.").
 			20228 => 'Kart bakiyeniz bu ödeme için yeterli değil.',
 			20233 => 'Kart numarası boş bırakılamaz.',
 			20241 => 'MetropolCard kullanıcısı bulunamadı. Kart numaranızı kontrol edin.',

@@ -324,8 +324,8 @@ class MCWC_Gateway extends WC_Payment_Gateway {
 			'MetropolCard ödemesi alındı. Kart: %s · İşlem No: %s · Cüzdan: %s · Kalan bakiye: %s',
 			$masked,
 			$response['TransactionId'] ?? '-',
-			$wallet['WalletName'] ?? $wallet['ProductName'] ?? '-',
-			isset( $response['Balance'] ) ? wc_price( $response['Balance'] ) : '-'
+			self::wallet_label( $wallet ),
+			isset( $response['Balance'] ) ? self::price_text( $response['Balance'] ) : '-'
 		) );
 
 		WC()->cart->empty_cart();
@@ -337,6 +337,21 @@ class MCWC_Gateway extends WC_Payment_Gateway {
 	}
 
 	/** Cüzdan listesinden seçilen (veya tek) cüzdanı döner. */
+	/** Sipariş notu düz metin: wc_price() HTML döndürür ve notta "&#8378;" olarak kalır. */
+	private static function price_text( $amount ) {
+		return html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/** Cüzdan etiketi: WalletName tek başına ayırt edici değil (hepsi "MARKET" dönebiliyor). */
+	private static function wallet_label( $wallet ) {
+		$name    = (string) ( $wallet['WalletName'] ?? '' );
+		$product = (string) ( $wallet['ProductName'] ?? '' );
+		if ( '' !== $name && '' !== $product && $name !== $product ) {
+			return $name . ' – ' . $product;
+		}
+		return '' !== $name ? $name : ( '' !== $product ? $product : '-' );
+	}
+
 	private function resolve_wallet( $wallets, $choice ) {
 		if ( ! is_array( $wallets ) || empty( $wallets ) ) {
 			return null;
@@ -344,8 +359,25 @@ class MCWC_Gateway extends WC_Payment_Gateway {
 		if ( 1 === count( $wallets ) ) {
 			return $wallets[0];
 		}
+		// Seçim "WalletId:ProductId" biçiminde gelir: aynı WalletId birden fazla ürünle
+		// dönebildiği için (örn. WalletId 1 → RESTO ve GIFTCARSI) yalnızca WalletId'ye
+		// bakmak ilk eşleşmeyi, yani yanlış cüzdanı seçtiriyordu.
+		$parts      = explode( ':', (string) $choice );
+		$wallet_id  = $parts[0];
+		$product_id = $parts[1] ?? '';
+
+		if ( '' !== $product_id ) {
+			foreach ( $wallets as $w ) {
+				if ( (string) ( $w['WalletId'] ?? '' ) === (string) $wallet_id
+					&& (string) ( $w['ProductId'] ?? '' ) === (string) $product_id ) {
+					return $w;
+				}
+			}
+		}
+
+		// Eski biçimdeki (yalnızca WalletId) seçimler için geri uyumluluk.
 		foreach ( $wallets as $w ) {
-			if ( (string) ( $w['WalletId'] ?? '' ) === (string) $choice ) {
+			if ( (string) ( $w['WalletId'] ?? '' ) === (string) $wallet_id ) {
 				return $w;
 			}
 		}
@@ -395,7 +427,7 @@ class MCWC_Gateway extends WC_Payment_Gateway {
 		$order->add_order_note( sprintf(
 			'MetropolCard %s başarılı. Tutar: %s · İşlem No: %s',
 			1 === $return_type ? 'iptali' : 'iadesi',
-			wc_price( $amount ),
+			self::price_text( $amount ),
 			$response['TransactionId'] ?? $transaction_id
 		) );
 		return true;

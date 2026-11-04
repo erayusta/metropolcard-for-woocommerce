@@ -70,8 +70,13 @@
 			var wallets = res.data.wallets || [];
 			f.wallet.empty();
 			wallets.forEach(function (w) {
+				// Aynı WalletId birden fazla ürünle dönebiliyor (örn. WalletId 1 → RESTO ve GIFTCARSI),
+				// bu yüzden hem etiket hem de değer ürünü de içermeli; yoksa sunucu yanlış cüzdandan çeker.
 				var name = w.WalletName || w.ProductName || ('Cüzdan #' + w.WalletId);
-				f.wallet.append($('<option>').val(w.WalletId).text(name));
+				if (w.WalletName && w.ProductName && w.WalletName !== w.ProductName) {
+					name = w.WalletName + ' – ' + w.ProductName;
+				}
+				f.wallet.append($('<option>').val(w.WalletId + ':' + w.ProductId).text(name));
 			});
 			f.walletRow.toggleClass('mcwc-hidden', wallets.length <= 1);
 
